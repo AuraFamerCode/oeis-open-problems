@@ -61,6 +61,30 @@ exception up to `n = 6000` is `n = 8`, exactly the one the statement already car
 the misformalization report: [`a238281/`](a238281/) — validation is `a(1..80)` reproducing the
 OEIS data line exactly, then three independent code paths.
 
+## A245211 again: the leftover is two families, and one is a single equation
+
+[`a245211/`](a245211/) — the follow-up on the one conjecture here with a real proof attached.
+The earlier batch left `n = p^a q^b` with `max(a,b) ≥ 2`. That leftover is two families, and the one
+with a *unit exponent* collapses completely:
+
+with `S_m(x) = Σ_{j≤m}(j+1)x^j`, the equation `a(n) = n` is `∏ S_{a_i}(p_i) = (∏(a_i+1) + 1)·n`,
+and for `n = p^a q` it is **linear** in `q`:
+
+```
+q = S_a(p) / ((2a+3)p^a − 2S_a(p)) .
+```
+
+Since `S_a(p) ≡ 1` and the denominator `≡ −2 (mod p)`, an integral `q` forces `p | 2q+1`; writing
+`2q+1 = pt` gives `t` in closed form as well, and two bounds make the search finite for each `a`:
+the denominator being positive forces `p ≥ 2a+2`, and `t ≥ 1` forces `p ≤ 6a+2`. The search over
+`1 ≤ a ≤ 2000` finds exactly one number — `21`, twice (as `3·7` and as `7·3`). Two independent
+checks: the closed form agrees with the original equation on all `3128` triples `a ≤ 4, p < 60, q < 200`,
+and a divisor sieve to `3·10^6` finds `a(n) = n` only at `21`.
+
+Not closed: `a, b ≥ 2` is untouched, and `a > 2000` is unsearched. For `a, b ≥ 2` the identity
+`(a+1)p^a V + (b+1)q^b U + UV = p^a q^b` (`U = S_{a−1}(p)`, `V = S_{b−1}(q)`) gives the necessary
+inequality `(a+1)bp + (b+1)aq + ab ≤ pq`, which is exactly tight at `21` and does not contradict.
+
 ## Questions answered the other way
 
 **OEIS [A092243](https://oeis.org/A092243)** *(Joseph L. Pe, 2002)* — the prime-gap "tug of war".
@@ -133,6 +157,7 @@ reduce to "$\{0,1\}$-only base-3 expansions of $2^k-1$", every $k\le400\,000$.
 
 | file | what it is |
 |---|---|
+| [`a245211/`](a245211/) | the A245211 follow-up: `n = p^a q` reduces to one equation with a finite search per `a`; searched to `a = 2000`, only `21` |
 | [`a238281/`](a238281/) | the A238281 session: the "moreover" clause is false at `n = 14` and `n = 286`; the interval pairs are shifted by one, and the corrected clause fails only at the stated `n = 8` up to `n = 6000` |
 | [`minmodulus/`](minmodulus/) | the 2026-12 batch: Fonollosa's min-modulus conjecture to $n\le7$ (sharp at 124), A245211 proved for $\omega(n)\ne2$, A067720 to $3\cdot10^8$, A259667 to $k\le4\cdot10^5$ |
 | [`PROOF.md`](PROOF.md) | the GitHub-ready write-up of the A114216 disproof: certificate, evidence table, reviewer checklist, suggested OEIS comment |
@@ -163,6 +188,8 @@ gcc -O2 -o screen a238281/screen.c -lm
 ./screen 2 0 30000 910000000     # A238281: validates a(1..80) against OEIS, then both clauses
 python3 a238281/shifted.py       # the unshifted (false) vs the shifted (n = 8 only) reading, n <= 6000
 python3 a238281/trial_div_check.py  # n = 14 and 286 with no sieve at all
+python3 a245211/hunt.py 2000        # A245211's unit-exponent family, a <= 2000: only n = 21, ~2 min
+python3 a245211/verify.py 3000000    # equivalence grid + divisor sieve, ~7 s
 gcc -O2 -o minmod   minmodulus/minmod.c   && ./minmod scan 123 7 61   # M(N) for N in 61..123
 gcc -O2 -o a067720  minmodulus/a067720.c  && ./a067720 300000000       # A067720 to 3e8, ~5 GB
 gcc -O3 -o catalan3 minmodulus/catalan3.c && ./catalan3 400000         # A259667 to k = 4e5
@@ -177,8 +204,9 @@ python3 minmodulus/verify_T.py ; python3 minmodulus/verify_raw.py      # indepen
   Whether the corrected clause also fails somewhere past `6000` is unknown.
 * The A114216 / A092243 / A067720 / A259667 results are finite computation plus exact integer
   arithmetic, not theorems, and the notes say so. The one exception is A245211 in
-  [`minmodulus/`](minmodulus/), which has a real proof — but only for every $n$ whose number of
-  distinct prime factors is not $2$, and for squarefree semiprimes.
+  [`minmodulus/`](minmodulus/) and [`a245211/`](a245211/), which has a real proof — for every $n$
+  whose number of distinct prime factors is not $2$, for squarefree semiprimes, and (new) for the whole
+  unit-exponent family, whose remaining search window is proved finite for each exponent.
 * Fonollosa's conjecture is settled only for $n\le7$. $n\ge8$ is untouched (it needs moduli up
   to 247, past what this DFS reaches in reasonable time).
 * A114216's witness is *not* kernel-checked: `78 493 252` iteration steps are out of reach of
