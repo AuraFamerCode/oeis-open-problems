@@ -146,6 +146,7 @@ reduce to "$\{0,1\}$-only base-3 expansions of $2^k-1$", every $k\le400\,000$.
 | `wieferich.c` | base-2 Wieferich scan, primes below `10^9` |
 | `hunt-a109227.py`, `hunt-a108866-and-a024356.py`, `hunt-a024356-and-a109905.py` | the second-round hunts |
 | [`TugOfWar.lean`](TugOfWar.lean) | Lean 4 **core only**: the A092243 definition plus kernel checks of the first 105 published terms and `a(1000) = 20`; `#print axioms` reports no axioms |
+| [`a238281/tweet.md`](a238281/tweet.md) | tweet drafts for the A238281 result, with the two overclaims to avoid |
 | [`tweet.md`](tweet.md) | tweet drafts for the A114216 result |
 | `results-*.json` | machine-readable summaries |
 
