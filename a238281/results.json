@@ -1,0 +1,47 @@
+{
+  "target": {
+    "oeis": "A238281",
+    "author": "Zhi-Wei Sun",
+    "date": "2014-02-22",
+    "formalized_as": "FormalConjectures/OEIS/238281.lean, theorem conjecture_2",
+    "statement": "for n > 1 with n != 8 there is 0 < k < n with 2k+1 prime such that the intervals ((k-1)n, kn) and (kn, (k+1)n) contain the same number of primes"
+  },
+  "verdict": "FALSE",
+  "counterexamples": [14, 286],
+  "counterexample_14": {
+    "k_range": "1..13",
+    "k_with_2k_plus_1_prime": [1, 2, 3, 5, 6, 8, 9, 11],
+    "interval_counts_f": [6, 3, 4, 3, 3, 4, 2, 4, 1, 4, 2, 3, 3, 2, 2],
+    "adjacent_equalities_at_k": [4, 12],
+    "two_k_plus_1_at_those_k": [9, 25],
+    "why_they_fail": "9 = 3^2 and 25 = 5^2 are not prime, so no k satisfies both conditions"
+  },
+  "counterexample_286": {
+    "adjacent_equalities_at_k": [70, 121, 127, 130, 142, 144, 154, 187, 199, 207, 217, 225, 226, 237, 268],
+    "two_k_plus_1_at_those_k": [141, 243, 255, 261, 285, 289, 309, 375, 399, 415, 435, 451, 453, 475, 537],
+    "why_it_fails": "every 2k+1 at an equality is composite"
+  },
+  "diagnosis": {
+    "cause": "off-by-one: the clause names the intervals ((k-1)n, kn) and (kn, (k+1)n), but the pairs a(n) counts are (kn, (k+1)n) and ((k+1)n, (k+2)n)",
+    "shifted_reading_failures_up_to_6000": [8],
+    "note": "with the shifted pairs the only exception up to 6000 is n = 8, exactly the one Sun names"
+  },
+  "ranges": {
+    "a_n_positive_for_n_gt_1": {"verdict": "holds", "n_up_to": 30000},
+    "unshifted_clause_as_written": {"verdict": "false", "failures": [8, 14, 286], "n_up_to": 30000},
+    "shifted_clause": {"verdict": "only n = 8 fails", "failures": [8], "n_up_to": 6000},
+    "four_term_arithmetic_progression_claim": {"verdict": "holds", "n_up_to": 3000}
+  },
+  "validation": {
+    "against_oeis_data": "a(1..80) reproduced exactly, 0 mismatches",
+    "independent_code_paths": 3,
+    "paths": ["C bit sieve, pi from per-word cumulative popcounts",
+              "Python bytearray sieve with prefix-pi table",
+              "Python trial division, no sieve"]
+  },
+  "secondary": {
+    "A234246": {"claim": "a(n)=1 only for n in {4,5,8,9,12,13,24,33,49}", "verdict": "not refuted", "n_up_to": 1000000, "values_found": [4, 5, 8, 9, 12, 13, 24, 33, 49]},
+    "A228425": {"claim": "Sun's 31 polygonal pairs", "verdict": "not refuted", "n_up_to": 3000, "modular_obstruction_sweep": "no prime q <= 100 and class n = r mod 2q divides every candidate"}
+  },
+  "submitted": false
+}

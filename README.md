@@ -37,6 +37,30 @@ reproduced with 0 mismatches; the entry's own quoted values (`a(33899) = 123729`
 results; and an independent Lehmer `π(x)` (primes only to `2·10^6`) confirming
 `π(1579691809) = 78493252`.
 
+## The second one that broke: A238281 at `n = 14`
+
+**OEIS [A238281](https://oeis.org/A238281)** *(Zhi-Wei Sun, 2014)*. With
+`a(n) = #{0 < k < n : the intervals (kn, (k+1)n) and ((k+1)n, (k+2)n) contain the same number of
+primes}`, the entry conjectures `a(n) > 0` for `n > 1`, and moreover that for every `n > 1` other
+than `8` there is `k < n` with `2k+1` prime such that `((k-1)n, kn)` and `(kn, (k+1)n)` contain the
+same number of primes. The "moreover" clause is **false** at `n = 14` and `n = 286`.
+
+At `n = 14`, the counts `f(j) = π(14j) − π(14(j−1))` are
+
+```
+j :  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+f :  6  3  4  3  3  4  2  4  1  4  2  3  3  2  2
+```
+
+so `f(k) = f(k+1)` only at `k = 4` and `k = 12` — and `2·4+1 = 9 = 3²`, `2·12+1 = 25 = 5²`.
+No `k` qualifies, so `n = 14` is a counterexample. The formalized `conjecture_2` in
+`FormalConjectures/OEIS/238281.lean` carries the same single exemption `n = 8`, so that theorem is
+false too. **The cause is an off-by-one**: the pairs `a(n)` counts are `(kn, (k+1)n)` and
+`((k+1)n, (k+2)n)`, one interval later than the clause names. With the shifted pairs the only
+exception up to `n = 6000` is `n = 8`, exactly the one the statement already carries. Details and
+the misformalization report: [`a238281/`](a238281/) — validation is `a(1..80)` reproducing the
+OEIS data line exactly, then three independent code paths.
+
 ## Questions answered the other way
 
 **OEIS [A092243](https://oeis.org/A092243)** *(Joseph L. Pe, 2002)* — the prime-gap "tug of war".
@@ -109,6 +133,7 @@ reduce to "$\{0,1\}$-only base-3 expansions of $2^k-1$", every $k\le400\,000$.
 
 | file | what it is |
 |---|---|
+| [`a238281/`](a238281/) | the A238281 session: the "moreover" clause is false at `n = 14` and `n = 286`; the interval pairs are shifted by one, and the corrected clause fails only at the stated `n = 8` up to `n = 6000` |
 | [`minmodulus/`](minmodulus/) | the 2026-12 batch: Fonollosa's min-modulus conjecture to $n\le7$ (sharp at 124), A245211 proved for $\omega(n)\ne2$, A067720 to $3\cdot10^8$, A259667 to $k\le4\cdot10^5$ |
 | [`PROOF.md`](PROOF.md) | the GitHub-ready write-up of the A114216 disproof: certificate, evidence table, reviewer checklist, suggested OEIS comment |
 | [`a114216-counterexample.md`](a114216-counterexample.md) | the longer note on A114216 |
@@ -133,6 +158,10 @@ python3 lehmer.py                                          # pi(1579691809) = 78
 gcc -O2 -o tugofwar tugofwar.c -lm && ./tugofwar 22800000000 # 41 s: A092243 to n = 1e9
 python3 hunt-a109227.py                                    # A109227 to n = 1600
 lean TugOfWar.lean                                         # Lean 4.33.1, core only
+gcc -O2 -o screen a238281/screen.c -lm
+./screen 2 0 30000 910000000     # A238281: validates a(1..80) against OEIS, then both clauses
+python3 a238281/shifted.py       # the unshifted (false) vs the shifted (n = 8 only) reading, n <= 6000
+python3 a238281/trial_div_check.py  # n = 14 and 286 with no sieve at all
 gcc -O2 -o minmod   minmodulus/minmod.c   && ./minmod scan 123 7 61   # M(N) for N in 61..123
 gcc -O2 -o a067720  minmodulus/a067720.c  && ./a067720 300000000       # A067720 to 3e8, ~5 GB
 gcc -O3 -o catalan3 minmodulus/catalan3.c && ./catalan3 400000         # A259667 to k = 4e5
@@ -141,6 +170,10 @@ python3 minmodulus/verify_T.py ; python3 minmodulus/verify_raw.py      # indepen
 
 ## What is not claimed
 
+* A238281's failure at `n = 14` and `n = 286` is the one result here that is a *proof* and not a
+  range: it is a finite check of 15 and 285 interval counts, each a table lookup. The *corrected*
+  (shifted) clause is Sun's actual conjecture and is open — `n ≤ 6000` is a range, not a proof.
+  Whether the corrected clause also fails somewhere past `6000` is unknown.
 * The A114216 / A092243 / A067720 / A259667 results are finite computation plus exact integer
   arithmetic, not theorems, and the notes say so. The one exception is A245211 in
   [`minmodulus/`](minmodulus/), which has a real proof — but only for every $n$ whose number of
