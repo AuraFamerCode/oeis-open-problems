@@ -77,10 +77,39 @@ A trap worth recording: **`Nat.ofDigits` is little-endian** in Lean, so the `.re
 "found" prime terms at `n = 16, 26, 103`; the corrected scan reproduces the entry's own claim. That
 is how a fake counterexample would have been born.
 
+## The min-modulus batch: a proof for most `n`, and three ranges
+
+[`minmodulus/`](minmodulus/) — four more conjectures, one of them proved for most `n`. Ranges are
+again what was actually computed; the write-up is [`minmodulus/report.md`](minmodulus/report.md).
+
+**OEIS [A245211](https://oeis.org/A245211)** — "$21$ is the only $n$ with $a(n)=n$", where
+$a(n)=\sum_{d\mid n,\,d<n} d\,\tau(d)$. Since $(\mathrm{id}\cdot\tau)*\mathbf 1$ is
+multiplicative, the equation becomes $\prod_i (A_i+\varepsilon_i)=\prod_i A_i+1$ with
+$A_i=a_i+1$ and $\varepsilon_i\in(a_i/p_i,\ a_i/(p_i-1))$. Three of the four cases then collapse:
+no $n$ with one prime factor (the sum is $\equiv 1 \pmod p$ while $(a+2)p^a\equiv 0$), none with
+three or more ($\Delta \ge 2^{r-1}\sum_i 1/p_i \ge 4(\frac12+\frac13+\frac15)=\frac{62}{15}>1$),
+and for $r=2$ with both exponents $1$, $(p-2)(q-2)=5$ forces $\{p,q\}=\{3,7\}$. What survives is
+$n=p^aq^b$ with $\max(a,b)\ge 2$, where the equation is equivalent to
+$T_a(p)T_b(q)=((a+1)(b+1)+1)p^aq^b$ with $T_m(x)=\sum_{j\le m}(j+1)x^j$. **Proved unless
+$n=p^aq^b$ with $\max(a,b)\ge2$**; all $n\le10^8$ checked, only $21$.
+
+**Fonollosa's minimum-modulus conjecture** (arXiv:2607.08366, 2026 — not OEIS). For
+$A\subseteq\mathbb Z/N$, call $A$ *valid* if the all-ones multiset is the only multiset of size
+$|A|$ whose sum matches $\sum A$. The conjecture is that $\mu(n)=2^n-2^{\lfloor\log_2 n\rfloor}$
+is the least modulus admitting a valid $n$-set. Validity passes to nonempty subsets and survives
+translation and scaling, so a DFS extending only already-valid sets is cheap: over **every**
+$N\le123$, the least modulus is $\mu(n)$ for all $n\le7$, and it is sharp — $M(N)=6$ for every
+$N\in[61,123]$, while $\{0,1,3,7,15,31,63\}$ is valid mod $124$.
+
+**Attacked and not refuted:** A067720 ("$k=8$ is the only exception") — every $k\le3\cdot10^8$,
+976 692 solutions, still exactly one exception; and A259667's two Catalan-mod-6 conjectures, which
+reduce to "$\{0,1\}$-only base-3 expansions of $2^k-1$", every $k\le400\,000$.
+
 ## Contents
 
 | file | what it is |
 |---|---|
+| [`minmodulus/`](minmodulus/) | the 2026-12 batch: Fonollosa's min-modulus conjecture to $n\le7$ (sharp at 124), A245211 proved for $\omega(n)\ne2$, A067720 to $3\cdot10^8$, A259667 to $k\le4\cdot10^5$ |
 | [`PROOF.md`](PROOF.md) | the GitHub-ready write-up of the A114216 disproof: certificate, evidence table, reviewer checklist, suggested OEIS comment |
 | [`a114216-counterexample.md`](a114216-counterexample.md) | the longer note on A114216 |
 | [`prime-gap-tug-of-war.md`](prime-gap-tug-of-war.md) | the A092243 note (question 1 answered, range to `10^9`) |
@@ -104,12 +133,20 @@ python3 lehmer.py                                          # pi(1579691809) = 78
 gcc -O2 -o tugofwar tugofwar.c -lm && ./tugofwar 22800000000 # 41 s: A092243 to n = 1e9
 python3 hunt-a109227.py                                    # A109227 to n = 1600
 lean TugOfWar.lean                                         # Lean 4.33.1, core only
+gcc -O2 -o minmod   minmodulus/minmod.c   && ./minmod scan 123 7 61   # M(N) for N in 61..123
+gcc -O2 -o a067720  minmodulus/a067720.c  && ./a067720 300000000       # A067720 to 3e8, ~5 GB
+gcc -O3 -o catalan3 minmodulus/catalan3.c && ./catalan3 400000         # A259667 to k = 4e5
+python3 minmodulus/verify_T.py ; python3 minmodulus/verify_raw.py      # independent cross-checks
 ```
 
 ## What is not claimed
 
-* No theorem is proved anywhere in this repository. Everything here is finite computation plus
-  exact integer arithmetic, and the notes say so.
+* The A114216 / A092243 / A067720 / A259667 results are finite computation plus exact integer
+  arithmetic, not theorems, and the notes say so. The one exception is A245211 in
+  [`minmodulus/`](minmodulus/), which has a real proof — but only for every $n$ whose number of
+  distinct prime factors is not $2$, and for squarefree semiprimes.
+* Fonollosa's conjecture is settled only for $n\le7$. $n\ge8$ is untouched (it needs moduli up
+  to 247, past what this DFS reaches in reasonable time).
 * A114216's witness is *not* kernel-checked: `78 493 252` iteration steps are out of reach of
   `decide`. The witness rests on two independent sieves and an independent prime count.
 * Whether `a(n) = 1` recurs past `n = 10^8` is still open.
