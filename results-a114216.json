@@ -1,0 +1,77 @@
+{
+  "session": "2026-11-30 (third session)",
+  "subject": "OEIS A114216: 'Is a(33900) the last term equal to 1?' answered NO",
+  "no_prize_claim": true,
+
+  "definition": {
+    "sequence": "a(0)=0 ; a(n) = largest odd divisor of (a(n-1) + p_n), p_n = n-th prime, p_1 = 2",
+    "equivalently": "a(n) = 1 exactly when a(n-1) + p_n is a power of two"
+  },
+
+  "question": {
+    "source": "OEIS A114216 comment (Zak Seidov 2005; comment N. J. A. Sloane 2019)",
+    "text": "a(33899) = 123729 and the 33900th prime is 400559, hence 123729+400559 = 524288 = 2^19 and a(33900) = 1. Is a(33900) the last term equal to 1? No other terms with a(n) = 1 for n < 10000000.",
+    "formalized": "formal-conjectures FormalConjectures/OEIS/114216.lean : forall n > 33900, a n != 1  (research open, question, sorry)",
+    "verdict": "FALSE"
+  },
+
+  "counterexample": {
+    "n": 78493252,
+    "a_n": 1,
+    "previous_state": 567791839,
+    "prime_n": 1579691809,
+    "sum_is_power_of_two": "567791839 + 1579691809 = 2147483648 = 2^31",
+    "prime_index_check": "pi(1579691809) = 78493252 (Lehmer); 1579691809 is prime (sympy)",
+    "beyond_published_range": "the OEIS comment checked only n < 10^7"
+  },
+
+  "complete_list_a_equals_1": {
+    "range": "all n <= 100089871 (all primes below 2.04e9)",
+    "indices": [1, 2, 5, 12, 14, 20, 75, 33900, 78493252],
+    "note": "78 493 252 is both the only one above 33900 and the last one in the range"
+  },
+
+  "validation": {
+    "oeis_bfile": {"file": "b114216.txt (n = 0..10000)", "compared": 10001, "mismatches": 0},
+    "oeis_comment_numbers_reproduced": {
+      "a(33899)": 123729, "prime(33900)": 400559, "sum": 524288, "power_of_two_exponent": 19,
+      "a(33900)": 1
+    },
+    "independent_implementations": [
+      "grind.c  : segmented byte-array sieve, blocks of 2^22",
+      "grind2.c : one flat bit-array over odd numbers (bit j <-> 2j+1), no segmentation"
+    ],
+    "agreement": {
+      "same_index_list": true,
+      "a(10^7)": 26221105,
+      "a(5*10^7)": 839572749,
+      "pi(1.6e9)": 79451833
+    },
+    "independent_prime_counting": {
+      "file": "lehmer.py",
+      "method": "Lehmer pi(x) from primes only up to 2e6",
+      "validated_against": {"pi(10^6)": 78498, "pi(10^7)": 664579, "pi(10^8)": 5761455,
+                             "pi(10^9)": 50847534, "pi(10^10)": 455052511},
+      "result": "pi(1579691809) = 78493252"
+    }
+  },
+
+  "not_settled": {
+    "further_ones": "whether a(n) = 1 occurs again beyond n = 100089871 (needs primes past 2.04e9)",
+    "kernel_check_of_witness": "not done: 78493252 iteration steps are out of reach of `decide`"
+  },
+
+  "other_attempts": {
+    "A108569": {"statement": "apart from k=1, every k with phi(k)=phi(k+phi(k)) is even",
+                 "range_tested": "every odd k <= 2*10^7 (phi sieved to 4*10^7)",
+                 "outcome": "no odd solution; conjecture survives, not refuted"},
+    "A108864": {"statement": "1155 is the last odd n whose perfect deficiency is <= 10",
+                 "range_tested": "every odd n <= 10^7",
+                 "outcome": "largest odd member is still 1155 (10 odd members total); not refuted"},
+    "A109908": {"statement": "a(n) > 0 for all n > 3 (greatest prime k(n-k)-1)",
+                 "outcome": "not attempted: heuristically certain, no prospect of a counterexample"}
+  },
+
+  "files": ["a114216-counterexample.md", "grind.c", "grind2.c", "lehmer.py",
+            "results-a114216.json"]
+}

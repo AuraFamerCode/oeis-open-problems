@@ -1,0 +1,14 @@
+# compiled binaries
+grind
+grind2
+tugofwar
+wieferich
+*.o
+
+# python
+__pycache__/
+*.pyc
+
+# scratch output
+a114216_terms.txt
+b114216.txt

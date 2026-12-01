@@ -1,0 +1,122 @@
+# OEIS open problems: one disproof, and a lot of failed ones
+
+Computational attacks on questions that OEIS entries pose and leave open. Each entry below was
+picked because the question is a finite computation for each candidate — so a counterexample is an
+explicit object, and a "no counterexample below `N`" is an honest, checkable claim.
+
+**Start here: [`PROOF.md`](PROOF.md).**
+
+## The one that broke
+
+**OEIS [A114216](https://oeis.org/A114216)** *(Zak Seidov, 2005; comment N. J. A. Sloane, 2019)*.
+With `a(0) = 0` and `a(n) = largest odd divisor of (a(n-1) + p_n)`, the entry asks whether
+`a(33900)` is the last term equal to `1`, having checked `n < 10^7`. It is not:
+
+```
+a(78 493 251)  =    567 791 839
+p(78 493 252)  =  1 579 691 809        (the 78 493 252-nd prime)
+                  567791839 + 1579691809 = 2147483648 = 2**31
+a(78 493 252)  =  odd part of 2**31  =  1
+```
+
+So the question's answer is **no**, and the formalized statement
+`∀ n > 33900, a n ≠ 1` in
+[`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures)
+(`FormalConjectures/OEIS/114216.lean`) is **false**.
+
+Over the whole computed range `n ≤ 100 089 871` the complete set of indices with `a(n) = 1` is
+
+```
+1, 2, 5, 12, 14, 20, 75, 33900, 78493252
+```
+
+**Verification** (details in [`PROOF.md`](PROOF.md) §4): all 10001 terms of the OEIS b-file
+reproduced with 0 mismatches; the entry's own quoted values (`a(33899) = 123729`,
+`p(33900) = 400559`, `524288 = 2^19`) reproduced exactly; two independent sieves
+(`grind.c` segmented byte-array, `grind2.c` flat bit-array with `bit j ↔ 2j+1`) giving identical
+results; and an independent Lehmer `π(x)` (primes only to `2·10^6`) confirming
+`π(1579691809) = 78493252`.
+
+## Questions answered the other way
+
+**OEIS [A092243](https://oeis.org/A092243)** *(Joseph L. Pe, 2002)* — the prime-gap "tug of war".
+Question 1, "is the score `a(n) > 0` for some `n > 250000`?", is **yes**: least witness
+`n = 261150`, `a(261150) = 1`. The computed range is extended from the entry's own b-file
+(`n ≤ 965562`) to `n ≤ 999 926 053`, with extrema `-27 085` at `n = 933 861 368` and `+3608` at
+`n = 28 799 028`; extrema scale like `c√n`, consistent with an unbiased random walk. Questions 2–5
+(bounded below / above, infinitely often positive / negative) stay open. Honest caveat:
+**the witness was already latent in the entry's b-file** — see
+[`prime-gap-tug-of-war.md`](prime-gap-tug-of-war.md) §0.
+
+**OEIS [A002326](https://oeis.org/A002326)** *(Thomas Ordowski, 2014)* — "no odd prime `p` has
+`p^3 ∣ 2^(p-1) − 1`" is not an independent question: it is equivalent to "every base-2 Wieferich
+prime has `v_p(2^(p-1)−1) = 2`". All `50 847 533` primes below `10^9` yield only `1093` and `3511`,
+each with valuation exactly `2`, so the statement holds for every `p < 6.7·10^15` (Dorais–Klyve's
+frontier) and any counterexample would be a third Wieferich prime.
+
+## Conjectures attacked and *not* refuted
+
+A failed refutation is also a result. Ranges are what this repository actually computed.
+
+| OEIS | claim tested | range computed |
+|---|---|---|
+| A108569 | apart from `k = 1`, every `k` with `φ(k) = φ(k+φ(k))` is even | odd `k ≤ 2·10^7` (`φ` to `4·10^7`) |
+| A108864 | `1155` is the last odd `n` with perfect deficiency `≤ 10` | odd `n ≤ 10^7` |
+| A109905 | `a(n) = 0` only for `n = 1, 6, 30, 54` | `n ≤ 200 000` |
+| A109227 | `a(2) = 11` and `a(121)` are the only prime terms | `n ≤ 1600` (b-file: 168) |
+| A024356 | `a(4) = 0` is the only zero of the prime Hankel determinant | `n ≤ 150` |
+| A108866 | `n^2 ∣ num(−2/n + Σ_{k≤n} 2^k/k)` iff `n` prime | `n ≤ 6000` |
+| A1146 | the only `n` with `n^4−1 ∣ 2^n−1` are `2^(2^k)`, `k ≥ 2` | `n ≤ 10^6` |
+| A113010 | `1` and `32` are the only fixed points of `n ↦ (#digits)^(digit sum)` | every `n < 10^300` |
+| A105720 | `a(n)` is a square only at `n = 3, 6, 4072` | `n ≤ 10^6` |
+| A153330 C1–C3 | Collatz step-difference statistics (zeros, rare values, `5x+8y`) | `n ≤ 2·10^7` |
+| A069923 | a prime in `[2^n, 2^n+p_n]` for every `n` | data shows the ratio has mean `0.13`, max `0.68` over `n ≤ 300`: no counterexample plausible |
+
+A trap worth recording: **`Nat.ofDigits` is little-endian** in Lean, so the `.reverse` in
+`FormalConjectures/OEIS/109227.lean` is *correct*. My first reading of A109227 used big-endian and
+"found" prime terms at `n = 16, 26, 103`; the corrected scan reproduces the entry's own claim. That
+is how a fake counterexample would have been born.
+
+## Contents
+
+| file | what it is |
+|---|---|
+| [`PROOF.md`](PROOF.md) | the GitHub-ready write-up of the A114216 disproof: certificate, evidence table, reviewer checklist, suggested OEIS comment |
+| [`a114216-counterexample.md`](a114216-counterexample.md) | the longer note on A114216 |
+| [`prime-gap-tug-of-war.md`](prime-gap-tug-of-war.md) | the A092243 note (question 1 answered, range to `10^9`) |
+| `grind.c` | A114216 (+ A108569, A108864): segmented sieve, byte-array blocks of `2^22` |
+| `grind2.c` | A114216 again: one flat bit-array, different indexing — independent code path |
+| `lehmer.py` | independent Lehmer `π(x)`, primes only to `2·10^6` |
+| `tugofwar.c` | A092243, `O(N log log N)`, all `n ≤ 999 926 053` in 41 s |
+| `tugofwar_verify.py`, `tugofwar_bfile_check.py` | independent re-derivation; ten values read from the OEIS b-file |
+| `wieferich.c` | base-2 Wieferich scan, primes below `10^9` |
+| `hunt-a109227.py`, `hunt-a108866-and-a024356.py`, `hunt-a024356-and-a109905.py` | the second-round hunts |
+| [`TugOfWar.lean`](TugOfWar.lean) | Lean 4 **core only**: the A092243 definition plus kernel checks of the first 105 published terms and `a(1000) = 20`; `#print axioms` reports no axioms |
+| [`tweet.md`](tweet.md) | tweet drafts for the A114216 result |
+| `results-*.json` | machine-readable summaries |
+
+## Reproduce
+
+```sh
+gcc -O2 -o grind   grind.c   -lm && ./grind  A 2040000000   # 2.5 s: every n <= 100089871
+gcc -O2 -o grind2  grind2.c  -lm && ./grind2    1600000000  # 3.2 s: independent sieve
+python3 lehmer.py                                          # pi(1579691809) = 78493252
+gcc -O2 -o tugofwar tugofwar.c -lm && ./tugofwar 22800000000 # 41 s: A092243 to n = 1e9
+python3 hunt-a109227.py                                    # A109227 to n = 1600
+lean TugOfWar.lean                                         # Lean 4.33.1, core only
+```
+
+## What is not claimed
+
+* No theorem is proved anywhere in this repository. Everything here is finite computation plus
+  exact integer arithmetic, and the notes say so.
+* A114216's witness is *not* kernel-checked: `78 493 252` iteration steps are out of reach of
+  `decide`. The witness rests on two independent sieves and an independent prime count.
+* Whether `a(n) = 1` recurs past `n = 10^8` is still open.
+* Nothing here has been submitted to OEIS, to `formal-conjectures`, or anywhere else. The suggested
+  OEIS comment in `PROOF.md` §8 is a draft, not a submission.
+
+## Related
+
+Erdős Problems 647 and 7 (a different subject, kept separate):
+[`erdos-prize-reports`](https://github.com/AuraFamerCode/erdos-prize-reports).

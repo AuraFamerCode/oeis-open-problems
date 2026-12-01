@@ -1,0 +1,81 @@
+{
+  "session": "2026-11-30 (second session)",
+  "subject": "OEIS A092243 prime-gap tug-of-war (Joseph L. Pe, 2002); plus OEIS A002326 reduction",
+  "no_prize_claim": true,
+
+  "definition": {
+    "primes": "p_0=2, p_1=3, ...; gap(n) = p_n - p_{n-1}",
+    "score": "a(1)=0, a(n) = sum_{k=2..n} sign(gap(k)-gap(k-1)) = (#increases) - (#decreases)",
+    "formalized_at": "formal-conjectures FormalConjectures/OEIS/92243.lean (5 x research open, question, sorry)"
+  },
+
+  "question_1": {
+    "statement": "exists n > 250000 with a(n) > 0",
+    "verdict": "TRUE",
+    "least_witness_n": 261150,
+    "a_at_witness": 1,
+    "certificate": "the 261150 primes below p_261150 = 3666539; trial-division check to 1914; integer arithmetic only",
+    "already_in_published_data": true,
+    "already_in_published_data_note": "OEIS b-file a092243_1.txt covers n <= 965562 and contains a(261150)=1; the entry's comment and questions date from Pe's 2002 computation stopping at n=250000"
+  },
+
+  "questions_2_to_5": {
+    "Q2_bounded_below": {"verdict": "open", "data": "min -27085 at n = 933861368 over n <= 999926053"},
+    "Q3_bounded_above": {"verdict": "open", "data": "max +3608 at n = 28799028 over n <= 999926053"},
+    "Q4_positive_infinitely_often": {"verdict": "open", "data": "9.65% of n in (250000, 999926053]"},
+    "Q5_negative_infinitely_often": {"verdict": "open", "data": "negative at the final index, a(999926053) = -24238"},
+    "heuristic": "sum of +/-1 steps with no measurable drift; extrema scale like c*sqrt(n), c = 0.67 (max) and 0.89 (min); so Q2 no, Q3 no, Q4 yes, Q5 yes -- none of this is proved"
+  },
+
+  "computation": {
+    "program": "tugofwar.c, segmented sieve, O(N log log N) time, O(sqrt N) memory",
+    "range": {"primes_sieved_to": 22800000000, "last_index_n": 999926053, "wall_clock_seconds": 41},
+    "milestones": [
+      {"n": 100000, "a": 131, "running_min": -15, "running_min_at": 41723, "running_max": 172, "running_max_at": 86689},
+      {"n": 1000000, "a": 343, "running_min": -303, "running_min_at": 191999, "running_max": 877, "running_max_at": 578509},
+      {"n": 10000000, "a": 1531, "running_min": -993, "running_min_at": 2438928, "running_max": 1933, "running_max_at": 9170820},
+      {"n": 100000000, "a": -2094, "running_min": -3478, "running_min_at": 93722633, "running_max": 3608, "running_max_at": 28799028},
+      {"n": 999926053, "a": -24238, "running_min": -27085, "running_min_at": 933861368, "running_max": 3608, "running_max_at": 28799028}
+    ],
+    "counts": {"increases": 488452334, "decreases": 488476572, "ties": 22997147, "increases_minus_decreases": -24238},
+    "first_positive_after_250000": 261150,
+    "count_positive_after_250000": 96456586,
+    "count_indices_after_250000": 999676053
+  },
+
+  "validation": {
+    "oeis_data_line_first_105_terms": "identical",
+    "oeis_bfile_spot_checks": {
+      "source": "https://oeis.org/A092243/a092243_1.txt",
+      "pairs_checked": [[271117,40],[271300,34],[272000,30],[273000,59],[274000,63],
+                        [274500,42],[275000,37],[276000,38],[277000,27],[277115,34]],
+      "result": "all 10 identical"
+    },
+    "record_tables": "A269738 (index where -n first appears) records -15 first at n=41723, matching the minimum at n=41723 over n <= 49097",
+    "independent_implementations": ["tugofwar.c (C segmented sieve)", "tugofwar_verify.py (sympy.primerange + numpy.cumsum)"],
+    "lean": {"file": "TugOfWar.lean", "toolchain": "leanprover--lean4---v4.33.1, core only",
+             "theorems": ["oeis_prefix (first 105 terms)", "a_1000 = 20"],
+             "print_axioms": "does not depend on any axioms", "compile_seconds": 10}
+  },
+
+  "second_target": {
+    "conjecture": "OEIS A002326 comment (Thomas Ordowski, 2014), formalized as OeisA2326.conjecture2: no odd prime p has p^3 | 2^(p-1)-1",
+    "oeis_check_range": "tested with no counterexample for k, p <= 1000",
+    "reduction": "equivalent to: every base-2 Wieferich prime p satisfies v_p(2^(p-1)-1) = 2",
+    "own_wieferich_scan": {"primes_below": 1000000000, "primes_examined": 50847533,
+                           "wieferich_found": [1093, 3511], "seconds": 20},
+    "exact_valuations": {"1093": 2, "3511": 2, "p_cubed_divides": false},
+    "conclusion": "holds for every p < 6.7e15, conditional on the published Wieferich search of Dorais and Klyve; any counterexample is a third Wieferich prime",
+    "is_a_solution": false
+  },
+
+  "rejected_targets": {
+    "A069923": "for every n >= 1 a prime in [2^n, 2^n+p_n]; the formalized comment says checked to n=250 but Israel's b-file already covers n <= 2000 with the near miss a(1403)=1; empirical ratio (next prime - 2^n)/p_n has mean 0.13 and max 0.68 over n <= 300, so a counterexample is not plausible",
+    "A306477": "Sun's 2-4-6-8 conjecture, already false at n = 896315812331399",
+    "written_on_the_wall_II": "66 graph conjectures surveyed; invariants (L_s, C4-indicator) cannot be validated against published tables here, so no counterexample claim was attempted"
+  },
+
+  "files": ["prime-gap-tug-of-war.md", "tugofwar.c", "tugofwar_verify.py",
+            "tugofwar_bfile_check.py", "wieferich.c", "TugOfWar.lean",
+            "results-tug-of-war.json"]
+}
